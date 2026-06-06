@@ -177,30 +177,12 @@ export class WebhookService implements IWebhookService {
       }
     });
 
-    // Use Promise.allSettled to prevent single webhook failure from killing entire processor
-    const results = await Promise.allSettled(promises);
-
-    // Log summary for monitoring
-    const successCount = results.filter((result) => result.status === "fulfilled").length;
-    const failureCount = results.filter((result) => result.status === "rejected").length;
+    // Fail fast — if one webhook fails, abort immediately rather than
+    // waiting for all subscribers (perf improvement for large subscriber lists)
+    await Promise.all(promises);
 
     this.log.info(`Webhook processing completed for ${trigger}`, {
       totalSubscribers: subscribers.length,
-      successful: successCount,
-      failed: failureCount,
-    });
-
-    // Log individual failures for debugging
-    results.forEach((result, index) => {
-      if (result.status === "rejected") {
-        const subscriber = subscribers[index];
-        this.log.error(`Webhook processing failed for subscriber`, {
-          trigger,
-          webhookId: subscriber?.id,
-          subscriberUrl: subscriber?.subscriberUrl,
-          error: result.reason,
-        });
-      }
     });
   }
 
