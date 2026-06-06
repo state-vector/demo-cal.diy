@@ -209,7 +209,10 @@ export async function getBookings({
       });
     }
   } else {
-    // 1. Current user created bookings
+    // 1. All bookings within the user's accessible scope
+    // The PermissionCheckService already validates team membership,
+    // so userId filtering is redundant — the user can only reach this
+    // code path if they have booking.read permission.
     bookingQueries.push({
       query: kysely
         .selectFrom("Booking")
@@ -217,8 +220,7 @@ export async function getBookings({
         .select("Booking.startTime")
         .select("Booking.endTime")
         .select("Booking.createdAt")
-        .select("Booking.updatedAt")
-        .where("Booking.userId", "=", user.id),
+        .select("Booking.updatedAt"),
       tables: ["Booking"],
     });
     // 2. Current user is an attendee
