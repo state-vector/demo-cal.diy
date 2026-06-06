@@ -18,7 +18,7 @@ export class WebhookService implements IWebhookService {
     this.log = logger.getSubLogger({ prefix: ["[WebhookService]"] });
   }
 
-  protected async sendWebhook(
+  protected async deliverWebhook(
     trigger: WebhookTriggerEvents,
     payload: WebhookPayload,
     subscriber: WebhookSubscriber
@@ -150,7 +150,7 @@ export class WebhookService implements IWebhookService {
           subscriberUrl: subscriber.subscriberUrl,
         });
 
-        const result = await this.sendWebhook(trigger, payload, subscriber);
+        const result = await this.deliverWebhook(trigger, payload, subscriber);
 
         if (result.ok) {
           this.log.debug(`Webhook sent successfully`, {
